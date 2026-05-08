@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DOG SITTING</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url("{% static 'tasks/background1.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            text-transform: uppercase;
+            color: #09cea3;
+        }
+        p {
+            text-align: justify;
+            letter-spacing: 2px;
+            color: white;
+        }
+        button {
+            background-color: red;
+            border: none;
+            color: white;
+            padding: 15px 32px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-right: 10px;
+            border-radius: 5px;
+        }
+        .centro {
+            position: absolute;
+            top: 50%;
+            left: 5%;
+            transform: translateY(-50%);
+            max-width: 50%;
+        }
+    </style>
+</head>
+<body>
+<div class="centro">
+    <h1>Quem sou e o que faço?</h1>
+    <p>Olá! Chamo-me Eduardo Miguel, sempre tive cães desde dos meus 7 anos e durante esse tempo, ganhei muita experiência com animais. <br>Comecei a fazer Dog Sitting há dois anos e o feedback é sempre positivo.<br>Vai de férias ou tem de ir em viagem e quer que o seu cão fique como se estivesse em casa?<br>Comigo é possível, faça uma marcação hoje!</p>    <h1>Está interessado?</h1>
+    <a href="{% url 'login' %}">
+        <button>Fazer Login</button>
+    </a>
+    <a href="{% url 'criar_conta' %}">
+        <button>Criar Conta</button>
+    </a>
+</div>
+</body>
+</html>

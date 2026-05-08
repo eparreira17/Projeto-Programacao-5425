@@ -1,0 +1,178 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>DOG SITTING</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial;
+        background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+        url("{% static 'tasks/background1.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .container {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        border-left: 5px solid #1e4f9b;
+        width: 400px;
+        margin-left: -25%;
+      }
+
+      h1 {
+        color: #1e4f9b;
+        margin-bottom: 20px;
+        font-size: 20px;
+      }
+
+      label {
+        font-size: 13px;
+        color: gray;
+        display: block;
+        margin-bottom: 4px;
+        margin-top: 12px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+      }
+
+      button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 10px;
+        background: #1e4f9b;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      a {
+        display: block;
+        text-align: center;
+        margin-top: 12px;
+        color: gray;
+        font-size: 13px;
+        text-decoration: none;
+      }
+
+      .sidenav {
+        height: 100%;
+        width: 0;
+        position: fixed;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        background-color: #111;
+        overflow-x: hidden;
+        padding-top: 60px;
+        transition: 0.5s;
+      }
+
+      .sidenav a {
+        padding: 8px 8px 8px 32px;
+        text-decoration: none;
+        font-size: 25px;
+        color: #818181;
+        display: block;
+        transition: 0.3s;
+      }
+
+      .sidenav a:hover {
+        color: #f1f1f1;
+      }
+
+      .sidenav .closebtn {
+        position: absolute;
+        top: 0;
+        right: 25px;
+        font-size: 36px;
+        margin-left: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mySidenav" class="sidenav">
+      <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a> {% if request.user.is_staff %} <a href="{% url 'admin_marcacoes' %}">Gestão de Marcações</a> {% endif %} <a href="{% url 'adicionar_cao' %}">Adicionar cão</a>
+      <a href="{% url 'nova_marcacao' %}">Fazer marcação</a>
+      <a href="{% url 'historico' %}">Historico</a>
+      <a href="{% url 'contacto' %}">Ajuda</a>
+      <a href="{% url 'logout' %}">Fechar Sessão</a>
+    </div>
+    <script>
+      function openNav() {
+        document.getElementById("mySidenav").style.width = "250px";
+        document.getElementById("burger").style.display = "none";
+      }
+
+      function closeNav() {
+        document.getElementById("mySidenav").style.width = "0";
+        document.getElementById("burger").style.display = "block";
+      }
+    </script>
+    <span id="burger" onclick="openNav()" style="font-size: 30px; cursor: pointer; position: fixed; top: 15px; left: 15px; z-index: 2;">☰</span>
+    <div class="container">
+      <h1>{% if cao %}Editar perfil {% if cao.sexo == 'M' %}do {% else %} da {% endif %}{{ cao.nome }} {% else %}Adicionar Cão{% endif %}</h1>
+      <form method="POST"> {% csrf_token %} <label>Nome</label>
+        <input type="text" name="nome" value="{% if cao %}{{ cao.nome }}{% endif %}" required>
+        <label>Raça</label>
+        <input type="text" name="raca" value="{% if cao %}{{ cao.raca }}{% endif %}" required>
+        <label>Idade</label>
+        <input type="number" name="idade" value="{% if cao %}{{ cao.idade }}{% endif %}" required>
+        <!-- <label>Peso</label><input type="number" step="0.1" name="peso" value="{% if cao %}{{ cao.peso }}{% endif %}" required> -->
+        <label>Sexo</label>
+        <select name="sexo">
+          <option value="M" {% if cao and cao.sexo == 'M' %}selected{% endif %}>Macho</option>
+          <option value="F" {% if cao and cao.sexo == 'F' %}selected{% endif %}>Fêmea</option>
+        </select>
+        <label>Alergias</label>
+        <select name="alergias" id="alergias" onchange="toggleAlergias()">
+          <option value="N" {% if cao and cao.alergias == 'N' %}selected{% endif %}>Não</option>
+          <option value="S" {% if cao and cao.alergias == 'S' %}selected{% endif %}>Sim</option>
+        </select>
+        <div id="alergias_field" style="display: {% if cao and cao.alergias == 'S' %}block{% else %}none{% endif %};">
+          <label>Especifique as alergias:</label>
+          <input type="text" name="info_add" value="{% if cao %}{{ cao.info_add }}{% endif %}">
+        </div>
+        <script>
+          function toggleAlergias() {
+            var select = document.getElementById("alergias");
+            var field = document.getElementById("alergias_field");
+            if (select.value === "S") {
+              field.style.display = "block";
+            } else {
+              field.style.display = "none";
+            }
+          }
+        </script>
+        <label>Informação aditional</label>
+        <input type="text" name="info_add">
+        <button type="submit">Guardar</button>
+      </form>
+      <a href="{% url 'dashboard' %}">Voltar para dashboard</a>
+    </div>
+  </body>
+</html>

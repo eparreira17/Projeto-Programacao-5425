@@ -1,0 +1,192 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Admin - Marcações</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial;
+        background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+        url("{% static 'tasks/background1.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        padding-top: 60px;
+      }
+
+      .body {
+        padding: 40px 5%;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        color: white;
+        margin-bottom: 20px;
+      }
+
+      .marcacao {
+        background: white;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border-left: 5px solid #1e4f9b;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .marcacao-info {
+        font-size: 14px;
+        color: #1e4f9b;
+        font-weight: bold;
+      }
+
+      .marcacao-sub {
+        font-size: 12px;
+        color: gray;
+        margin-top: 4px;
+      }
+
+      .caixa {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 5px;
+      }
+
+      .caixa-pendente {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .caixa-confirmado {
+        background: #d1e7dd;
+        color: #0f5132;
+      }
+
+      .caixa-concluido {
+        background: #00ff73;
+        color: #414b45;
+      }
+
+      .caixa-cancelado {
+        background: #f8d7da;
+        color: #842029;
+      }
+
+      .botao-confirmar {
+        background: green;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-right: 5px;
+      }
+
+      .botao-cancelar {
+        background: red;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+
+      .botao {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #1e4f9b;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-size: 13px;
+        margin-top: 20px;
+      }
+
+      .vazio {
+        color: white;
+        font-size: 14px;
+      }
+
+      .sidenav {
+        height: 100%;
+        width: 0;
+        position: fixed;
+        z-index: 1;
+        top: 0;
+        left: 0;
+        background-color: #111;
+        overflow-x: hidden;
+        padding-top: 60px;
+        transition: 0.5s;
+      }
+
+      .sidenav a {
+        padding: 8px 8px 8px 32px;
+        text-decoration: none;
+        font-size: 25px;
+        color: #818181;
+        display: block;
+        transition: 0.3s;
+      }
+
+      .sidenav a:hover {
+        color: #f1f1f1;
+      }
+
+      .sidenav .closebtn {
+        position: absolute;
+        top: 0;
+        right: 25px;
+        font-size: 36px;
+        margin-left: 50px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mySidenav" class="sidenav">
+      <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+      <a href="{% url 'dashboard' %}">Dashboard</a> {% if request.user.is_staff %} <a href="{% url 'admin_marcacoes' %}">Gestão de Marcações</a> {% endif %} <a href="{% url 'adicionar_cao' %}">Adicionar cão</a>
+      <a href="{% url 'nova_marcacao' %}">Fazer marcação</a>
+      <a href="{% url 'historico' %}">Historico</a>
+      <a href="{% url 'contacto' %}">Ajuda</a>
+      <a href="{% url 'logout' %}">Fechar Sessão</a>
+    </div>
+    <script>
+      function openNav() {
+        document.getElementById("mySidenav").style.width = "250px";
+        document.getElementById("burger").style.display = "none";
+      }
+
+      function closeNav() {
+        document.getElementById("mySidenav").style.width = "0";
+        document.getElementById("burger").style.display = "block";
+      }
+    </script>
+    <span id="burger" onclick="openNav()" style="font-size: 30px; cursor: pointer; position: fixed; top: 15px; left: 15px; z-index: 2;">☰</span>
+    <div class="body">
+      <h1>Gestão de Marcações</h1> {% if marcacoes %} {% for m in marcacoes %} <div class="marcacao">
+        <div>
+          <div class="marcacao-info">{{ m.user.username }} - {{ m.cao.nome }} — {{ m.data_inicio|date:"d/m/Y" }} até {{ m.data_fim|date:"d/m/Y" }}</div>
+          <div class="marcacao-sub">Comida: {{ m.get_comida_display }} | {{ m.info_add }}</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="caixa caixa-{{ m.estado }}">{{ m.get_estado_display }}</span>
+          <form method="POST" action="{% url 'atualizar_estado' m.id %}"> {% csrf_token %} {% if m.estado == "pendente" %} <button type="submit" name="estado" value="confirmado" class="botao-confirmar">Confirmar</button>
+            <button type="submit" name="estado" value="cancelado" class="botao-cancelar">Cancelar</button> {% elif m.estado == "confirmado" %} <button type="submit" name="estado" value="concluido" class="botao-confirmar">Concluir</button>
+            <button type="submit" name="estado" value="cancelado" class="botao-cancelar">Cancelar</button> {% endif %}
+          </form>
+        </div>
+      </div> {% endfor %} {% else %} <div class="vazio">Não há marcações.</div> {% endif %} <a href="{% url 'dashboard' %}" class="botao">Voltar para dashboard</a>
+    </div>
+  </body>
+</html>

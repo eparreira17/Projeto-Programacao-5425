@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <style>
+      body {
+        font-family: Arial;
+        background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)),
+        url("{% static 'tasks/background1.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .container {
+        width: 400px;
+        background: white;
+        padding: 30px;
+        border-left: 5px solid #1e4f9b;
+        margin-left: -25%;
+      }
+
+      h1 {
+        color: #1e4f9b;
+      }
+
+      button {
+        background: #1e4f9b;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+      }
+
+      input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 14px;
+        box-sizing: border-box;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Login</h1>
+      <form method="post"> {% csrf_token %} {{ form.as_p }}
+        <button type="submit">Fazer Login</button>
+        <br>
+        <a href="{% url 'criar_conta' %}">
+          <button type="button" style="margin-top: 10px;">Criar Conta</button>
+        </a>
+      </form>
+    </div>
+  </body>
+</html>
